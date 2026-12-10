@@ -1,0 +1,12 @@
+name: First Workflow
+on: push
+
+jobs:
+  say_hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Greeting Message
+        run: echo "Hello, world"
