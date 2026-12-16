@@ -23,7 +23,7 @@ send_prompt_to_chatgpt() {
 curl -s -X POST "https://api.groq.com/openai/v1/chat/completions" \
     -H "Authorization: Bearer $GROQ_API_KEY" \
     -H "Content-Type: application/json" \
-    -d '{"model": "openai/gpt-oss-20b", "messages": $MESSAGES_JSON, "max_tokens": 500}'
+    -d "{\"model\": \"openai/gpt-oss-20b\", \"messages\": $MESSAGES_JSON, \"max_tokens\": 5000}"
 }
 
 
