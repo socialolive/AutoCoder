@@ -32,7 +32,7 @@ jobs:
           retention-days: 3
 
       - name: Download artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v7
         with:
           name: autocoder-artifact
           path: ./autocoder-artifact
