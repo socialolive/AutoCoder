@@ -1,25 +1,41 @@
-name: Access Issue Information
+name: Generate Code
 on:
   issues:
     types: [ opened, reopened ]
 
 jobs:
-  access_issue_info:
+  generate_code:
+    if: contains(github.event.issue.labels.*.name, 'autocoder-bot')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Print Issue Information
+      - name: Set script executable
+        run: chmod +x ./scripts/script.sh
+
+      - name: Run code generation script
+        id: code_generation
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.event.repo.name }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          ISSUE_ASSIGNEES: ${{ join(github.event.issue.assignees.*.login, ', ') }}
-          ISSUE_LABELS: ${{ join(github.event.issue.labels.*.name, ', ') }}
-        run: |
-          echo "Issue Number: ${ISSUE_NUMBER}"
-          echo "Issue Title: ${ISSUE_TITLE}"
-          echo "Issue Body: ${ISSUE_BODY}"
-          echo "Issue Assignees: ${ISSUE_ASSIGNEES}"
-          echo "Issue Labels: ${ISSUE_LABELS}"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: ./scripts/script.sh
+
+      - name: Upload generated files as artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: autocoder-artifact
+          path: ./autocoder-bot/**
+          if-no-files-found: 'error'
+          retention-days: 3
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: autocoder-artifact
+          path: ./autocoder-artifact
+
+      - name: List files in the artifact
+        run: ls -R autocoder-artifact
