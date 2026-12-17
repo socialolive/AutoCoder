@@ -37,6 +37,7 @@ jobs:
         with:
           base: main
           branch: autocoder-branch-${{ github.event.issue.number }}
+          author: autocoder-bot <actions@github.com>
           committer: autocoder-bot <actions@github.com>
           commit-message: '[autocoder-bot] Implement "${{ github.event.issue.title }}"'
           title: "Implementation of #${{ github.event.issue.number }} ${{ github.event.issue.title }}"
