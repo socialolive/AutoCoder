@@ -31,14 +31,14 @@ jobs:
           mv ./autocoder-bot/* .
           git config user.name "autocoder-bot"
           git config user.email "actions@github.com"
-          git checkout -b autocoder-branch-${ISSUE_NUMBER}
+          git checkout -b autocoder-branch-${{ github.event.issue.number }}
           git add .
-          git commit -m "Implement #${ISSUE_NUMBER} ${{ github.event.issue.title }}"          
+          git commit -m "Implement #${{ github.event.issue.number }} ${{ github.event.issue.title }}"          
 
       - name: Create pull request
         uses: peter-evans/create-pull-request@v8
         with:
           base: main
-          branch: autocoder-branch-${ISSUE_NUMBER}
-          title: "Implementation of #${ISSUE_NUMBER} ${{ github.event.issue.title }}"
+          branch: autocoder-branch-${{ github.event.issue.number }}
+          title: "Implementation of #${{ github.event.issue.number }} ${{ github.event.issue.title }}"
           labels: autocoder-bot
