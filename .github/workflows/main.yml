@@ -7,6 +7,9 @@ jobs:
   generate_code:
     if: contains(github.event.issue.labels.*.name, 'autocoder-bot')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -23,22 +26,19 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: ./scripts/script.sh
 
-      - name: Upload generated files as artifacts
-        uses: actions/upload-artifact@v7
+      - name: Commit code in new branch
+        run: |
+          mv ./autocoder-bot/* .
+          git config user.name "autocoder-bot"
+          git config user.email "actions@github.com"
+          git checkout -b autocoder-branch-${ISSUE_NUMBER}
+          git add .
+          git commit -m "Implement #${ISSUE_NUMBER} ${{ github.event.issue.title }}"          
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v8
         with:
-          name: autocoder-artifact
-          path: ./autocoder-bot/**
-          if-no-files-found: 'error'
-          retention-days: 3
-
-      - name: Wait step (workaround)
-        run: sleep 2
-
-      - name: Download artifacts
-        uses: actions/download-artifact@v7
-        with:
-          name: autocoder-artifact
-          path: ./autocoder-artifact
-
-      - name: List files in the artifact
-        run: ls -R autocoder-artifact
+          base: main
+          branch: autocoder-branch-${ISSUE_NUMBER}
+          title: "Implementation of #${ISSUE_NUMBER} ${{ github.event.issue.title }}"
+          labels: autocoder-bot
